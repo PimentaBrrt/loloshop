@@ -119,7 +119,7 @@ jobs:
           # PhotoCraft renames and merges crates (photocraft-codecs went to craft-libs): the ones
           # gone from the workspace are left out with a warning instead of failing the run.
           $workspace = (cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json).packages.name
-          $wanted = "photocraft-ui-egui", "photocraft-engine", "photocraft", "photocraft-cli", "photocraft-io", "photocraft-format"
+          $wanted = "photocraft-ui-egui", "photocraft-engine", "photocraft", "photocraft-cli", "photocraft-io"
           $gone = @($wanted | Where-Object { $workspace -notcontains $_ })
           if ($gone) { Write-Host "::warning::Not in PhotoCraft's workspace any more, not tested: $($gone -join ', ')" }
           $packages = @($wanted | Where-Object { $workspace -contains $_ } | ForEach-Object { '-p'; $_ })
@@ -132,6 +132,14 @@ jobs:
             # failure fails twice.
             Write-Host "::warning::Tests failed; running them once more"
             cargo test --locked @packages -- @skip
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          # photocraft-format again, one test at a time: PhotoCraft runs each test in its own process
+          # (nextest), and its scratch disk (2026-10) is shared within one, so the threads of a plain
+          # `cargo test` corrupt each other's tiles ("scratch CRC mismatch", different tests each run).
+          # The parallel run above leaves them out.
+          if ($workspace -contains "photocraft-format") {
+            cargo test --locked -p photocraft-format -- --test-threads=1 @skip
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
