@@ -23,7 +23,8 @@ cd "$DIR/locales"
 ls */photocraft.tsv */common.tsv | xargs grep -l "PhotoCraft" | xargs -r sed -i 's/PhotoCraft/Loloshop/g'
 
 # The texts loloshop.patch adds: the start screen's credit (links.rs), where PhotoCraft had its
-# links, and Preferences › AI Integrations (agents.rs), where PhotoCraft names its launcher.
+# links, Preferences › AI Integrations (agents.rs), where PhotoCraft names its launcher, and Help ›
+# Check for Updates (updates_ui.rs), which PhotoCraft's updater answers.
 PTBR=pt-br/photocraft.tsv
 [ -z "$(tail -c1 "$PTBR")" ] || echo >> "$PTBR"
 row() {
@@ -35,4 +36,6 @@ row "AI apps such as Claude work with Loloshop through its MCP server. Only prog
 row "AI apps use their own copy of Loloshop, not this window." \
     "Os apps de IA usam uma cópia própria do Loloshop, não esta janela."
 row "Illostrator" "Illostrator"
+row "Loloshop updates itself: every day it looks for a new version and installs it." \
+    "O Loloshop se atualiza sozinho: todo dia ele procura uma versão nova e instala."
 echo "craft-i18n $REV in $DIR"

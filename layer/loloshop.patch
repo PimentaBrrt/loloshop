@@ -1,8 +1,8 @@
 diff --git a/apps/photocraft-cli/build.rs b/apps/photocraft-cli/build.rs
-index 184ee296b..e330ceb07 100644
+index 5885c93d3..e02f72e0d 100644
 --- a/apps/photocraft-cli/build.rs
 +++ b/apps/photocraft-cli/build.rs
-@@ -30,10 +30,10 @@ fn main() -> std::io::Result<()> {
+@@ -36,10 +36,10 @@ fn main() -> std::io::Result<()> {
      res.set_icon("../../assets/app-icon/photocraft.ico")
          .set("ProductName", "Loloshop")
          .set("FileDescription", "Loloshop command-line interface")
@@ -18,7 +18,7 @@ index 184ee296b..e330ceb07 100644
          if std::env::var_os("PHOTOCRAFT_REQUIRE_WINRES").is_some() {
              return Err(std::io::Error::other(format!(
 diff --git a/apps/photocraft-cli/src/args.rs b/apps/photocraft-cli/src/args.rs
-index 919bf9a36..412e1e1fb 100644
+index 5135d5e9e..57bd633a8 100644
 --- a/apps/photocraft-cli/src/args.rs
 +++ b/apps/photocraft-cli/src/args.rs
 @@ -270,8 +270,8 @@ pub(crate) struct CommandsArgs {
@@ -33,13 +33,13 @@ index 919bf9a36..412e1e1fb 100644
  /// The open window is found again on every call, with no port or token to configure. Without
  /// the person's consent, or with --headless, it runs headless: each automation root grants that
 diff --git a/apps/photocraft/build.rs b/apps/photocraft/build.rs
-index 54a062921..d380d216a 100644
+index 95b36baf1..1fc6c7ba7 100644
 --- a/apps/photocraft/build.rs
 +++ b/apps/photocraft/build.rs
-@@ -26,10 +26,10 @@ fn main() {
-     res.set_icon("../../assets/app-icon/photocraft.ico")
-         .set("ProductName", "Loloshop")
-         .set("FileDescription", "Loloshop image editor")
+@@ -63,10 +63,10 @@ fn main() {
+     res.set_icon(build_channel::windows_icon_path(nightly))
+         .set("ProductName", if nightly { "Loloshop Nightly" } else { "Loloshop" })
+         .set("FileDescription", if nightly { "Loloshop Nightly image editor" } else { "Loloshop image editor" })
 -        .set("CompanyName", "Learning Machines LLC")
 -        .set("LegalCopyright", "Copyright (c) the Loloshop authors. MIT OR Apache-2.0.")
 -        .set("OriginalFilename", "photocraft.exe")
@@ -48,11 +48,11 @@ index 54a062921..d380d216a 100644
 +        .set("LegalCopyright", "Copyright (c) the PhotoCraft authors (Loloshop is a modified fork). MIT OR Apache-2.0.")
 +        .set("OriginalFilename", "Loloshop.exe")
 +        .set("InternalName", "Loloshop");
-     if let Err(e) = res.compile() {
-         if std::env::var_os("PHOTOCRAFT_REQUIRE_WINRES").is_some() {
-             panic!("embedding Windows resources failed: {e}");
+     if nightly {
+         // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+         res.set("ProductVersion", &built_version);
 diff --git a/apps/photocraft/src/external_svg.rs b/apps/photocraft/src/external_svg.rs
-index 2905bd91d..65484759d 100644
+index ce41bd022..38440ba99 100644
 --- a/apps/photocraft/src/external_svg.rs
 +++ b/apps/photocraft/src/external_svg.rs
 @@ -152,15 +152,15 @@ mod native {
@@ -114,22 +114,6 @@ index 2905bd91d..65484759d 100644
              }
              ExternalSvgEditor::Illustrator => {
                  let mut candidates = vec![];
-diff --git a/apps/photocraft/src/updates.rs b/apps/photocraft/src/updates.rs
-index 31337f1ba..43580880c 100644
---- a/apps/photocraft/src/updates.rs
-+++ b/apps/photocraft/src/updates.rs
-@@ -33,8 +33,8 @@ pub fn last_update() -> Option<Result<String, String>> {
-     }
- }
- 
-+/// Loloshop has no releases of its own: the upstream check would offer PhotoCraft's, and its
-+/// self-update would replace this build with them. Always report that there is nothing newer.
- fn check() -> CheckResult {
--    let http = craft_update::Http::new("Loloshop/Update")?;
--    let found = craft_update::check_for_update(&photocraft_ui_egui::UPDATE_APP, &http, photocraft_engine::build_info::VERSION)?;
--    Ok(found.map(|release| Release { version: release.tag.trim_start_matches(['v', 'V']).to_string(), url: release.html_url }))
-+    Ok(None::<Release>)
- }
 diff --git a/apps/photocraft/src/vector_conversion.rs b/apps/photocraft/src/vector_conversion.rs
 index f2787511a..a888e3224 100644
 --- a/apps/photocraft/src/vector_conversion.rs
@@ -230,311 +214,221 @@ index f2787511a..a888e3224 100644
  #[cfg(test)]
  mod tests {
      use super::*;
-diff --git a/crates/automation/src/live.rs b/crates/automation/src/live.rs
-index 17fd0226b..4c7980ab4 100644
---- a/crates/automation/src/live.rs
-+++ b/crates/automation/src/live.rs
-@@ -160,7 +160,7 @@ impl Live {
-             }
-             if Instant::now() >= deadline {
-                 return Err(format!(
--                    "Loloshop didn't accept agents within {} s of starting. If it's still opening, try again in a moment; otherwise check that AI agents are on in ArtCraft Launcher › Settings › AI agents.",
-+                    "Loloshop didn't accept agents within {} s of starting. If it's still opening, try again in a moment.",
-                     self.cfg.launch_timeout.as_secs()
-                 ));
-             }
-diff --git a/crates/engine/src/shell_commands.rs b/crates/engine/src/shell_commands.rs
-index c234eb164..0a8e28df7 100644
---- a/crates/engine/src/shell_commands.rs
-+++ b/crates/engine/src/shell_commands.rs
-@@ -95,11 +95,6 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
-     ("window.theme.softLight", "Soft", &["Window", "Theme", "Light Theme"], None),
-     ("window.theme.system", "Sync with system", &["Window", "Theme"], None),
+diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
+index 4e0f2f5f8..19725d7bf 100644
+--- a/crates/engine-core/src/shell_commands.rs
++++ b/crates/engine-core/src/shell_commands.rs
+@@ -80,11 +80,6 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+     ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
+     ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
      ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),
 -    ("help.discord", "Join the ArtCraft Discord…", &["Help"], None),
 -    ("help.website", "Loloshop Website", &["Help"], None),
 -    ("help.artcraftWebsite", "ArtCraft Website", &["Help"], None),
 -    ("help.github", "Loloshop on GitHub", &["Help"], None),
 -    ("help.reportIssue", "Report an Issue…", &["Help"], None),
+     ("help.checkForUpdates", "Check for Updates…", &["Help"], None),
      ("help.systemInfo", "System Info…", &["Help"], None),
      ("help.about", "About Loloshop", &["Help"], None),
- ];
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index 7f9d0ebac..6fcf86d77 100644
+index bf0152f52..836c81ba9 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -142,27 +142,6 @@ fn render_start_rail(app: &mut PhotocraftApp, ui: &mut egui::Ui, rail_w: f32) {
- 
-     ui.add_space(4.0);
- 
--    // 4. "Learn" Nav Item
--    let (learn_rect, learn_resp) = ui.allocate_exact_size(egui::vec2(rail_w, 32.0), Sense::click());
--    let learn_resp = learn_resp.on_hover_cursor(egui::CursorIcon::PointingHand);
--    learn_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Learn")));
--    if learn_resp.hovered() {
--        ui.painter().rect_filled(learn_rect, 4.0, t.hover);
--    }
--    let learn_color = if learn_resp.hovered() { t.text } else { t.text_dim };
--    let sparkle_box = Rect::from_center_size(egui::pos2(learn_rect.left() + 20.0, learn_rect.center().y), egui::vec2(16.0, 16.0));
--    crate::icons::paint(ui, sparkle_box, "sparkles", 16.0, learn_color);
--    ui.painter().text(
--        egui::pos2(learn_rect.left() + 34.0, learn_rect.center().y),
--        egui::Align2::LEFT_CENTER,
--        tl!("Learn"),
--        crate::theme::semibold(13.5),
--        learn_color,
--    );
--    if learn_resp.clicked() {
--        crate::links::open(app, ui.ctx(), crate::links::TUTORIALS);
--    }
--
-     // 5. Bottom pinned community links
-     let bottom_h = 100.0;
-     let avail_h = ui.available_height();
-@@ -174,25 +153,10 @@ fn render_start_rail(app: &mut PhotocraftApp, ui: &mut egui::Ui, rail_w: f32) {
- 
-     ui.add_space(8.0);
- 
--    render_rail_link(app, ui, rail_w, tl!("Website"), "link", crate::links::APP_PAGE);
--    render_rail_link(app, ui, rail_w, tl!("Discord"), "message-square", crate::links::DISCORD);
--    render_rail_link(app, ui, rail_w, tl!("GitHub"), "link-2", crate::links::GITHUB);
--}
--
--fn render_rail_link(app: &mut PhotocraftApp, ui: &mut egui::Ui, rail_w: f32, label: &str, icon_name: &str, url: &str) {
--    let t = crate::theme::Tokens::get(ui.ctx());
--    let (rect, resp) = ui.allocate_exact_size(egui::vec2(rail_w, 28.0), Sense::click());
--    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(url);
--    if resp.hovered() {
--        ui.painter().rect_filled(rect, 4.0, t.hover);
--    }
--    let color = if resp.hovered() { t.text } else { t.text_dim };
--    let icon_box = Rect::from_center_size(egui::pos2(rect.left() + 20.0, rect.center().y), egui::vec2(14.0, 14.0));
--    crate::icons::paint(ui, icon_box, icon_name, 14.0, color);
--    ui.painter().text(egui::pos2(rect.left() + 34.0, rect.center().y), egui::Align2::LEFT_CENTER, label, crate::theme::medium(12.0), color);
--    if resp.clicked() {
--        crate::links::open(app, ui.ctx(), url);
--    }
-+    // Loloshop has no website or community of its own: only what it is based on, as plain text.
-+    let (rect, _) = ui.allocate_exact_size(egui::vec2(rail_w, 28.0), Sense::hover());
-+    let at = egui::pos2(rect.left() + 8.0, rect.center().y);
-+    ui.painter().text(at, egui::Align2::LEFT_CENTER, tl!("Based on Photoshop"), crate::theme::medium(12.0), t.text_dim);
+@@ -67,23 +67,15 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+     let _ = (app, path);
  }
  
- fn render_start_content(app: &mut PhotocraftApp, ui: &mut egui::Ui, recent: &[String], content_w: f32) {
-diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 0369b3d78..392ab3c16 100644
---- a/crates/ui-egui/src/dialogs.rs
-+++ b/crates/ui-egui/src/dialogs.rs
-@@ -889,11 +889,7 @@ fn about_tab_body(app: &mut PhotocraftApp, ui: &mut egui::Ui, tab: &str) {
-             ui.label(tl!("Loloshop — an open-source, native image editor written in Rust."));
-             ui.label(crate::i18n::fmt(tl!("Version {version}"), &[("version", &photocraft_engine::build_info::long_version())]));
-             ui.add_space(12.0);
--            ui.vertical_centered(|ui| {
--                crate::links::discord_button(app, ui, 220.0);
--                ui.add_space(8.0);
--                crate::links::link_row(app, ui);
--            });
-+            ui.vertical_centered(|ui| crate::links::link_row(app, ui));
-             ui.add_space(10.0);
-             ui.weak("egui · wgpu · photocraft-engine");
-         }
+-/// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
+-/// Learn.
+-fn links() -> [StartLink; 2] {
+-    [
+-        StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true),
+-        StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::TUTORIALS),
+-    ]
++/// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents.
++/// Loloshop has no Learn page of its own (PhotoCraft's tutorials are ArtCraft's).
++fn links() -> [StartLink; 1] {
++    [StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true)]
+ }
+ 
+-/// The community pages, at the bottom of the Home rail.
+-fn footer_links() -> [StartLink; 3] {
+-    [
+-        StartLink::url(tl!("Website"), Some(IconId::new("link")), crate::links::APP_PAGE),
+-        // A speech bubble and a chain link, as the rail showed before the framework move (#15449).
+-        StartLink::url(tl!("Discord"), Some(IconId::new("note")), crate::links::DISCORD),
+-        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
+-    ]
++/// The bottom of the Home rail: empty, Loloshop has no website or community of its own.
++fn footer_links() -> [StartLink; 0] {
++    []
+ }
+ 
+ /// Shows Home over the open documents, or leaves it for them: the rule of the options bar's Home button, the Home
+diff --git a/crates/ui-egui/src/canvas/start_screen/tests.rs b/crates/ui-egui/src/canvas/start_screen/tests.rs
+index b7957e663..3640a0e67 100644
+--- a/crates/ui-egui/src/canvas/start_screen/tests.rs
++++ b/crates/ui-egui/src/canvas/start_screen/tests.rs
+@@ -30,15 +30,11 @@ fn home_and_the_links_sit_in_a_rail_left_of_the_content_at_desktop_width() {
+     let h = harness();
+     let hint = rect(&h, DROP_HINT);
+     let title = rect(&h, "Loloshop");
+-    for label in ["Home", "Learn", "Website", "Discord", "GitHub"] {
+-        let link = rect(&h, label);
+-        assert!(link.right() <= hint.left(), "{label} {link:?} must be in the rail left of the drop hint {hint:?}");
+-        assert!(link.right() <= title.left(), "{label} {link:?} must be left of the title {title:?}");
+-    }
+-    assert!(rect(&h, "Home").bottom() <= rect(&h, "Learn").top(), "Learn follows Home");
+-    let middle = h.ctx.content_rect().center().y;
+-    for label in ["Website", "Discord", "GitHub"] {
+-        assert!(rect(&h, label).top() > middle, "{label} sits at the bottom of the rail");
++    let link = rect(&h, "Home");
++    assert!(link.right() <= hint.left(), "Home {link:?} must be in the rail left of the drop hint {hint:?}");
++    assert!(link.right() <= title.left(), "Home {link:?} must be left of the title {title:?}");
++    for label in ["Learn", "Website", "Discord", "GitHub"] {
++        assert!(h.query_all_by_label(label).next().is_none(), "Loloshop has no {label} link");
+     }
+     assert!(title.bottom() <= hint.top(), "the title is above the page");
+ }
+diff --git a/crates/ui-egui/src/dialogs/credits.rs b/crates/ui-egui/src/dialogs/credits.rs
+index 47c24aecb..3679de966 100644
+--- a/crates/ui-egui/src/dialogs/credits.rs
++++ b/crates/ui-egui/src/dialogs/credits.rs
+@@ -84,18 +84,14 @@ pub fn about_info(_app: &PhotocraftApp) -> AboutInfo {
+ 
+ fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, commit: Option<&str>) -> AboutInfo {
+     let nightly = identity == crate::os_window::LaunchIdentity::NightlyV1;
+-    let mut links = vec![
+-        AboutLink::new(tl!("Loloshop website"), crate::links::APP_PAGE),
+-        AboutLink::new(tl!("GitHub"), crate::links::GITHUB),
+-        AboutLink::new(tl!("ArtCraft"), crate::links::ARTCRAFT_WEBSITE),
+-    ];
++    // Loloshop has no website or community of its own, and doesn't link PhotoCraft's.
++    let mut links = Vec::new();
+     if nightly {
+         // Opens only after a user click. No diagnostics, paths or documents are sent automatically.
+         links.push(AboutLink::new(tl!("Report a problem"), crate::links::ISSUES));
+     }
+     let version = if nightly { nightly_about_version(&version, commit) } else { version };
+     AboutInfo::new(crate::os_window::name_for(identity), tl!("Loloshop — an open-source, native image editor written in Rust."), version)
+-        .community(AboutLink::new(tl!("Join us on Discord"), crate::links::DISCORD))
+         .links(links)
+         .built_with("egui · wgpu · photocraft-engine")
+ }
+@@ -140,11 +136,8 @@ mod nightly_about_tests {
+         let expected = AboutInfo::new("Loloshop", "", "0.23.1 (dev build)".to_owned());
+         assert_eq!(info.app_name, expected.app_name);
+         assert_eq!(info.version, expected.version);
+-        assert_eq!(
+-            info.links.iter().map(|link| link.url.as_str()).collect::<Vec<_>>(),
+-            [crate::links::APP_PAGE, crate::links::GITHUB, crate::links::ARTCRAFT_WEBSITE]
+-        );
+-        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
++        assert!(info.links.is_empty(), "Loloshop links no website");
++        assert!(info.community.is_none(), "Loloshop has no community button");
+     }
+ 
+     #[test]
+@@ -155,9 +148,9 @@ mod nightly_about_tests {
+         let expected = AboutInfo::new("Loloshop Nightly", "", nightly_about_version(version, Some(commit)));
+         assert_eq!(info.app_name, expected.app_name);
+         assert_eq!(info.version, expected.version);
+-        assert_eq!(info.links.len(), 4);
++        assert_eq!(info.links.len(), 1);
+         assert_eq!(info.links.last().unwrap().url, crate::links::ISSUES);
+-        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
++        assert!(info.community.is_none());
+     }
+ 
+     #[test]
 diff --git a/crates/ui-egui/src/links.rs b/crates/ui-egui/src/links.rs
-index bde02bf57..007c96c88 100644
+index fd16d2d0f..45a915315 100644
 --- a/crates/ui-egui/src/links.rs
 +++ b/crates/ui-egui/src/links.rs
-@@ -1,21 +1,12 @@
--//! Community and project links: the Help menu, the About dialog, the start screen and the title
--//! bar all open these. URLs follow the crafting-app pattern (`getartcraft.com/apps/<app>`,
--//! `github.com/storytold/<app>`).
-+//! Project links. Loloshop has no website or community of its own: the About dialog and the
-+//! start screen only say what it is based on, without a link.
+@@ -13,9 +13,9 @@ pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
+ pub const GITHUB: &str = "https://github.com/storytold/photocraft";
+ pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
  
- use serde_json::{Value, json};
- 
- use crate::PhotocraftApp;
- 
--pub const DISCORD: &str = "https://discord.gg/artcraft";
--pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";
--pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";
--pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
--pub const GITHUB: &str = "https://github.com/storytold/photocraft";
--pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
--
 -/// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
 -pub const COMMANDS: &[(&str, &str)] =
 -    &[("help.discord", DISCORD), ("help.website", APP_PAGE), ("help.artcraftWebsite", ARTCRAFT_WEBSITE), ("help.github", GITHUB), ("help.reportIssue", ISSUES)];
-+/// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`. None in Loloshop.
++/// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`. None in Loloshop: it has no
++/// website or community of its own, and the Help menu, About and Home don't link PhotoCraft's.
 +pub const COMMANDS: &[(&str, &str)] = &[];
  
  pub fn url_for(id: &str) -> Option<&'static str> {
-     COMMANDS.iter().find(|c| c.0 == id).map(|c| c.1)
-@@ -33,40 +24,16 @@ pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
-     json!({"url": url})
- }
- 
--/// The prominent "Join us on Discord" button.
--pub fn discord_button(app: &mut PhotocraftApp, ui: &mut egui::Ui, min_width: f32) -> egui::Response {
--    let r = crate::widgets::primary_button(ui, tl!("Join us on Discord"), min_width).on_hover_text(DISCORD);
--    if r.clicked() {
--        open(app, ui.ctx(), DISCORD);
--    }
--    r
--}
--
--/// "Loloshop website · GitHub · ArtCraft" as links, centred. Clicks route through [`open`] (the
--/// platform browser service) rather than `ui.hyperlink_to`, which uses the unreliable `ctx.open_url`.
--pub fn link_row(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-+/// "Based on Photoshop", centred, as plain text (where PhotoCraft had its links).
-+pub fn link_row(_app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-     let t = crate::theme::Tokens::get(ui.ctx());
--    let links = [(tl!("Loloshop website"), APP_PAGE), (tl!("GitHub"), GITHUB), (tl!("ArtCraft"), ARTCRAFT_WEBSITE)];
-+    let label = tl!("Based on Photoshop");
-     let font = egui::FontId::proportional(12.5);
--    let sep = "  ·  ";
--    let width: f32 = links.iter().map(|(l, _)| ui.painter().layout_no_wrap((*l).into(), font.clone(), t.text).size().x).sum::<f32>()
--        + 2.0 * ui.painter().layout_no_wrap(sep.into(), font.clone(), t.text).size().x;
--    let mut clicked: Option<&str> = None;
-+    let width = ui.painter().layout_no_wrap(label.into(), font.clone(), t.text).size().x;
-     ui.horizontal(|ui| {
--        ui.spacing_mut().item_spacing.x = 0.0;
-         ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
--        for (i, (label, url)) in links.iter().enumerate() {
--            if i > 0 {
--                ui.label(egui::RichText::new(sep).font(font.clone()).color(t.text_faint));
--            }
--            if ui.link(egui::RichText::new(*label).font(font.clone()).color(t.accent)).on_hover_text(*url).clicked() {
--                clicked = Some(url);
--            }
--        }
-+        ui.label(egui::RichText::new(label).font(font).color(t.text_faint));
-     });
--    if let Some(url) = clicked {
--        open(app, ui.ctx(), url);
--    }
- }
- 
- #[cfg(test)]
-@@ -75,8 +42,8 @@ mod tests {
- 
-     #[test]
-     fn links_open_through_the_platform_service() {
--        // Issue #14: links (Help menu, Discord button, start-page links) must open in the browser.
--        // They route through the `open_url` service rather than the unreliable `ctx.open_url`.
-+        // Issue #14: links must open in the browser. They route through the `open_url` service
-+        // rather than the unreliable `ctx.open_url`.
-         use std::sync::{Arc, Mutex};
-         let opened: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
-         let rec = opened.clone();
-@@ -89,51 +56,16 @@ mod tests {
+     static URLS: std::sync::OnceLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::OnceLock::new();
+@@ -62,13 +62,17 @@ mod tests {
          };
          let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
-         let ctx = egui::Context::default();
+         let ctx = app.ctx().clone();
 -        // Every Help-menu link id reaches the service with its URL.
 -        for (id, url) in COMMANDS {
 -            crate::menus::invoke(&mut app, &ctx, id, json!({})).unwrap();
 -            assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(*url), "{id}");
--        }
--        // The direct open() helper (Discord button / start-page links) also uses it.
--        open(&mut app, &ctx, DISCORD);
--        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(DISCORD));
 +        let url = "https://example.com/";
 +        open(&mut app, &ctx, url);
 +        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(url));
-+        assert_eq!(app.ui.status, format!("Opened {url}"));
-     }
- 
-     #[test]
--    fn help_menu_lists_links_then_separator_then_system_info_and_about() {
-+    fn help_menu_lists_the_update_check_then_separator_then_system_info_and_about() {
-         let app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
-         let help: Vec<String> = crate::menus::menu_items(&app).into_iter().filter(|i| i.path == ["Help"]).map(|i| i.id).collect();
--        assert_eq!(
--            help,
--            [
--                "help.discord",
--                "help.website",
--                "help.artcraftWebsite",
--                "help.github",
--                "help.reportIssue",
--                "help.checkForUpdates",
--                "---",
--                "help.systemInfo",
--                "help.about"
--            ]
--        );
--        for (id, _) in COMMANDS {
--            assert!(crate::menus::is_live(id) && crate::menus::is_enabled(&app, id), "{id}");
--        }
--    }
--
--    #[test]
--    fn link_commands_open_their_urls() {
--        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
--        let ctx = egui::Context::default();
--        for (id, url) in [
--            ("help.discord", "https://discord.gg/artcraft"),
--            ("help.website", "https://getartcraft.com/apps/photocraft"),
--            ("help.github", "https://github.com/storytold/photocraft"),
--        ] {
--            let r = crate::menus::invoke(&mut app, &ctx, id, serde_json::json!({})).unwrap();
--            assert_eq!(r["url"], url);
--            assert_eq!(app.ui.status, format!("Opened {url}"));
--        }
-+        assert_eq!(help, ["help.checkForUpdates", "---", "help.systemInfo", "help.about"]);
++    }
++
++    #[test]
++    fn help_menu_has_no_links() {
++        assert!(COMMANDS.is_empty());
++        for id in ["help.discord", "help.website", "help.artcraftWebsite", "help.github", "help.reportIssue"] {
++            assert_eq!(url_for(id), None, "{id}");
++            assert!(!photocraft_engine::shell_commands::SHELL_COMMANDS.iter().any(|(c, ..)| *c == id), "{id} is a Help item");
+         }
+-        // The direct open() helper (Discord button / start-page links) also uses it.
+-        open(&mut app, &ctx, DISCORD);
+-        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(DISCORD));
      }
  }
-diff --git a/crates/ui-egui/src/prefs/prefs_ui/agents.rs b/crates/ui-egui/src/prefs/prefs_ui/agents.rs
-index da934ca6f..8ac8de383 100644
---- a/crates/ui-egui/src/prefs/prefs_ui/agents.rs
-+++ b/crates/ui-egui/src/prefs/prefs_ui/agents.rs
-@@ -59,10 +59,11 @@ pub(super) fn integration_rows(ui: &mut egui::Ui, obj: &mut Map<String, Value>,
-     let t = Tokens::get(ui.ctx());
-     let status = f.get("__agentLink").cloned().unwrap_or(Value::Null);
-     let launch_flags = status.get("launchFlags").and_then(Value::as_bool) == Some(true);
--    // One switch for every Craft app: ArtCraft Launcher › Settings › AI agents. There is none here.
-+    // Loloshop's installer gives Claude Desktop a headless `mcp` (install/instalar.ps1); the
-+    // switch that lets agents into this window is a launcher Loloshop doesn't have.
-     ui.label(
-         RichText::new(tl!(
--            "AI apps such as Claude can open, edit and save documents in this window while ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect."
-+            "AI apps such as Claude work with Loloshop through its MCP server. Only programs on this computer can connect."
-         ))
-         .color(t.text_dim),
-     );
-@@ -73,7 +74,7 @@ pub(super) fn integration_rows(ui: &mut egui::Ui, obj: &mut Map<String, Value>,
-         (true, _, _) => (tl!("Managed by the launch options (--control).").to_string(), t.text_dim),
-         (false, _, Some(e)) => (e.to_string(), t.danger),
-         (false, Some(p), None) => (crate::i18n::fmt(tl!("Agents can connect on 127.0.0.1:{port}."), &[("port", &p.to_string())]), t.accent_text),
--        (false, None, None) => (tl!("Off: turn on AI agents in ArtCraft Launcher › Settings › AI agents.").to_string(), t.text_faint),
-+        (false, None, None) => (tl!("AI apps use their own copy of Loloshop, not this window.").to_string(), t.text_faint),
-     };
-     ui.label(RichText::new(line).color(color));
-     ui.add_space(8.0);
-diff --git a/crates/ui-egui/src/prefs/prefs_ui/agents_tests.rs b/crates/ui-egui/src/prefs/prefs_ui/agents_tests.rs
-index c5a246766..d9fe57192 100644
---- a/crates/ui-egui/src/prefs/prefs_ui/agents_tests.rs
-+++ b/crates/ui-egui/src/prefs/prefs_ui/agents_tests.rs
-@@ -139,8 +139,8 @@ fn ai_integrations_point_to_the_launcher_and_have_no_switch_or_client_buttons()
-     for label in ["Let AI agents connect (MCP)", "Copy Configuration", "Add to Claude Desktop", "Copy Prompt for an Agent"] {
-         assert!(h.query_by_label(label).is_none(), "{label}");
-     }
--    h.get_by_label_contains("ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps");
--    h.get_by_label("Off: turn on AI agents in ArtCraft Launcher › Settings › AI agents.");
-+    h.get_by_label_contains("AI apps such as Claude work with Loloshop through its MCP server");
-+    h.get_by_label("AI apps use their own copy of Loloshop, not this window.");
-     assert!(h.query_by_label("Folder agents can open from").is_some(), "the folders stay");
- }
- 
 diff --git a/crates/ui-egui/src/smart_svg_ui.rs b/crates/ui-egui/src/smart_svg_ui.rs
-index 43ac60733..617f85bc6 100644
+index 59c81b6c0..6e79b74e0 100644
 --- a/crates/ui-egui/src/smart_svg_ui.rs
 +++ b/crates/ui-egui/src/smart_svg_ui.rs
-@@ -281,7 +281,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
-             ));
-         }
-         for (choice, label) in [
--            (Editor::VectorCraft, "VectorCraft"),
-+            (Editor::VectorCraft, "Illostrator"),
-             (Editor::Illustrator, "Adobe Illustrator"),
-             (Editor::Program, "Other application"),
-             (Editor::Internal, "Loloshop (internal editor)"),
+@@ -228,7 +228,7 @@ const KEY: &str = "layer.smartObjects.editSvg";
+ 
+ /// Each choice with its id in the dialog's `editor` field and its label.
+ const CHOICES: [(Editor, &str, &str); 4] = [
+-    (Editor::VectorCraft, "vectorCraft", "VectorCraft"),
++    (Editor::VectorCraft, "vectorCraft", "Illostrator"),
+     (Editor::Illustrator, "illustrator", "Adobe Illustrator"),
+     (Editor::Program, "program", "Other application"),
+     (Editor::Internal, "internal", "Loloshop (internal editor)"),
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index bbb93f99e..d4ef5b98c 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -17,7 +17,9 @@ pub(crate) struct Runtime {
+     outcome_announced: bool,
+ }
+ 
++// Loloshop never builds the updater (below); kept for upstream's test of it.
+ #[cfg(not(target_arch = "wasm32"))]
++#[allow(dead_code)]
+ fn stable_updater<T>(identity: crate::os_window::LaunchIdentity, make: impl FnOnce() -> T) -> Option<T> {
+     crate::os_window::stable_services_for(identity).then(make)
+ }
+@@ -26,9 +28,9 @@ impl Default for Runtime {
+     fn default() -> Self {
+         Self {
+             #[cfg(not(target_arch = "wasm32"))]
+-            updater: stable_updater(crate::os_window::identity(), || {
+-                craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION)
+-            }),
++            // Loloshop has no releases in PhotoCraft's update feed: the updater would offer PhotoCraft's and
++            // replace this build with them. Its installer's daily task (atualizar.ps1) updates it instead.
++            updater: None,
+             #[cfg(not(target_arch = "wasm32"))]
+             result_dialog: None,
+             #[cfg(not(target_arch = "wasm32"))]
+@@ -40,7 +42,7 @@ impl Default for Runtime {
+ /// Help ▸ Check for Updates: starts a check whose outcome the result window shows.
+ #[cfg(not(target_arch = "wasm32"))]
+ pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Value) -> Result<Value, String> {
+-    let updater = app.updates_rt.updater.as_mut().ok_or("Nightly updates are managed by ArtCraft Launcher")?;
++    let updater = app.updates_rt.updater.as_mut().ok_or_else(|| tl!("Loloshop updates itself: every day it looks for a new version and installs it.").to_string())?;
+     updater.check_now();
+     app.ui.updates_open = true;
+     Ok(serde_json::json!({"status": "checking"}))

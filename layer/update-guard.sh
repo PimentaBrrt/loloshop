@@ -14,10 +14,25 @@ cd "$1"
 
 # file:code pairs (the code trimmed).
 ALLOWED=(
-  # Runs only once the engine reports a release (Status::Available), which the layer's check()
-  # in apps/photocraft/src/updates.rs never does.
-  "crates/ui-egui/src/updates_ui.rs:updater.check_now(ctx);"
+  # Help › Check for Updates, the check at start and the result dialog's Check Again: all on
+  # app.updates_rt.updater, which the layer leaves None (checked below), so none can run.
+  "crates/ui-egui/src/updates_ui.rs:updater.check_now();"
+  "crates/ui-egui/src/updates_ui.rs:updater.check_at_start();"
+  "crates/ui-egui/src/updates_ui.rs:CheckChoice::CheckNow | CheckChoice::CheckAgain => updater.check_now(),"
 )
+
+# Those calls are harmless only while no updater exists: the layer's Runtime::default has none,
+# and nothing else in the app's code builds one.
+if ! grep -qE '^ *updater: None,$' crates/ui-egui/src/updates_ui.rs; then
+  echo "::error::updates_ui.rs no longer leaves the updater out (updater: None in Runtime::default)"
+  exit 1
+fi
+built=$(grep -rnE 'Updater::new\(' apps crates --include='*.rs' | grep -vE '(^|/)tests(/|\.rs:)|_tests\.rs:'   | grep -vE '^crates/ui-egui/src/updates_ui.rs:[0-9]+: *app\.updates_rt\.updater = Some\(craft::update::updater::Updater::new\(' || true)
+if [ -n "$built" ]; then
+  echo "$built"
+  echo "::error::PhotoCraft builds an updater outside its tests; see above"
+  exit 1
+fi
 
 found=$(grep -rlE '\.check_at_start\(|\.check_now\(|check_for_update\(' apps crates --include='*.rs' \
   | grep -vE '(^|/)tests(/|\.rs$)|_tests\.rs$' || true)
