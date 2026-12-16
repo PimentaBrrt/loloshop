@@ -31,7 +31,8 @@ concurrency:
 jobs:
   release:
     runs-on: windows-latest
-    timeout-minutes: 180
+    # Compiling the tests takes about 1h and the release build about 1h, from a cold cache more.
+    timeout-minutes: 330
     env:
       TARGET: x86_64-pc-windows-msvc
       GH_TOKEN: ${{ github.token }}
@@ -106,6 +107,21 @@ jobs:
           # The cache holds compiled dependencies, not results: a failed run still saves it.
           cache-on-failure: true
 
+      - name: More virtual memory
+        if: steps.tree.outputs.skip != 'true'
+        # The runner's 16 GB and small paging file ran out in PhotoCraft's tests ("memory allocation
+        # of ... bytes failed", 2026-12) and, in Illostrator's, compiling them (os error 1455).
+        uses: al-cheb/configure-pagefile-action@v1.5
+        with:
+          minimum-size: 16GB
+          maximum-size: 32GB
+          disk-root: "D:"
+
+      - name: nextest
+        if: steps.tree.outputs.skip != 'true' && !inputs.skip_tests
+        # The test runner PhotoCraft's CI uses, at the version its .config/nextest.toml requires.
+        run: curl -sSfL https://get.nexte.st/0.9.150/windows-tar | tar zxf - -C "${CARGO_HOME:-$HOME/.cargo}/bin"
+
       - name: Test
         if: steps.tree.outputs.skip != 'true' && !inputs.skip_tests
         shell: pwsh
@@ -119,29 +135,19 @@ jobs:
           # PhotoCraft renames and merges crates (photocraft-codecs went to craft-libs): the ones
           # gone from the workspace are left out with a warning instead of failing the run.
           $workspace = (cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json).packages.name
-          $wanted = "photocraft-ui-egui", "photocraft-engine", "photocraft", "photocraft-cli", "photocraft-io"
+          $wanted = "photocraft-ui-egui", "photocraft-engine", "photocraft", "photocraft-cli", "photocraft-io", "photocraft-format"
           $gone = @($wanted | Where-Object { $workspace -notcontains $_ })
           if ($gone) { Write-Host "::warning::Not in PhotoCraft's workspace any more, not tested: $($gone -join ', ')" }
           $packages = @($wanted | Where-Object { $workspace -contains $_ } | ForEach-Object { '-p'; $_ })
           # PhotoCraft tests its own CI fails on, listed with the reason in layer/skip-tests.txt.
           $skip = @(Get-Content ..\layer\skip-tests.txt | ForEach-Object { ($_ -replace '#.*', '').Trim() } | Where-Object { $_ } | ForEach-Object { '--skip'; $_ })
-          cargo test --locked @packages -- @skip
-          if ($LASTEXITCODE -ne 0) {
-            # A few of PhotoCraft's tests are timing-sensitive under a loaded runner (a native menu
-            # test failed that way while checking this layer): once more, already built. A real
-            # failure fails twice.
-            Write-Host "::warning::Tests failed; running them once more"
-            cargo test --locked @packages -- @skip
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          # photocraft-format again, one test at a time: PhotoCraft runs each test in its own process
-          # (nextest), and its scratch disk (2026-10) is shared within one, so the threads of a plain
-          # `cargo test` corrupt each other's tiles ("scratch CRC mismatch", different tests each run).
-          # The parallel run above leaves them out.
-          if ($workspace -contains "photocraft-format") {
-            cargo test --locked -p photocraft-format -- --test-threads=1 @skip
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+          # nextest with PhotoCraft's own CI profile, each test in its own process. Under a plain
+          # `cargo test` the ui-egui tests share one process, which ran out of memory on the runner
+          # (2026-12), and photocraft-format's threads corrupted each other's scratch disk tiles
+          # ("scratch CRC mismatch"). A few of PhotoCraft's tests are timing-sensitive under a
+          # loaded runner: a failed test runs once more. A real failure fails twice.
+          cargo nextest run --locked --profile ci --no-fail-fast --retries 1 @packages -- @skip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build
         if: steps.tree.outputs.skip != 'true'

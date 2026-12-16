@@ -1,5 +1,5 @@
 diff --git a/apps/photocraft-cli/build.rs b/apps/photocraft-cli/build.rs
-index 5885c93d3..e02f72e0d 100644
+index 5885c93d33..e02f72e0dc 100644
 --- a/apps/photocraft-cli/build.rs
 +++ b/apps/photocraft-cli/build.rs
 @@ -36,10 +36,10 @@ fn main() -> std::io::Result<()> {
@@ -18,10 +18,10 @@ index 5885c93d3..e02f72e0d 100644
          if std::env::var_os("PHOTOCRAFT_REQUIRE_WINRES").is_some() {
              return Err(std::io::Error::other(format!(
 diff --git a/apps/photocraft-cli/src/args.rs b/apps/photocraft-cli/src/args.rs
-index 5135d5e9e..57bd633a8 100644
+index e3c8eb2889..911d7aa708 100644
 --- a/apps/photocraft-cli/src/args.rs
 +++ b/apps/photocraft-cli/src/args.rs
-@@ -270,8 +270,8 @@ pub(crate) struct CommandsArgs {
+@@ -310,8 +310,8 @@ pub(crate) struct CommandsArgs {
      pub(crate) filter: Option<String>,
  }
  
@@ -33,10 +33,10 @@ index 5135d5e9e..57bd633a8 100644
  /// The open window is found again on every call, with no port or token to configure. Without
  /// the person's consent, or with --headless, it runs headless: each automation root grants that
 diff --git a/apps/photocraft/build.rs b/apps/photocraft/build.rs
-index 95b36baf1..1fc6c7ba7 100644
+index 0a8924f955..88b0b48c9e 100644
 --- a/apps/photocraft/build.rs
 +++ b/apps/photocraft/build.rs
-@@ -63,10 +63,10 @@ fn main() {
+@@ -65,10 +65,10 @@ fn main() {
      res.set_icon(build_channel::windows_icon_path(nightly))
          .set("ProductName", if nightly { "Loloshop Nightly" } else { "Loloshop" })
          .set("FileDescription", if nightly { "Loloshop Nightly image editor" } else { "Loloshop image editor" })
@@ -52,10 +52,10 @@ index 95b36baf1..1fc6c7ba7 100644
          // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
          res.set("ProductVersion", &built_version);
 diff --git a/apps/photocraft/src/external_svg.rs b/apps/photocraft/src/external_svg.rs
-index ce41bd022..38440ba99 100644
+index 6854779a4e..c3d28f0dd7 100644
 --- a/apps/photocraft/src/external_svg.rs
 +++ b/apps/photocraft/src/external_svg.rs
-@@ -152,15 +152,15 @@ mod native {
+@@ -166,15 +166,15 @@ mod native {
                  || resolved.program.file_name().is_some_and(|name| {
                      let name = name.to_string_lossy().to_ascii_lowercase();
                      let stem = name.strip_suffix(".exe").unwrap_or(&name);
@@ -75,7 +75,7 @@ index ce41bd022..38440ba99 100644
      }
  
      /// The executable whose adjacent `vectorcraft-cli` converts AI/PDF/EPS previews. A selected
-@@ -176,7 +176,7 @@ mod native {
+@@ -190,7 +190,7 @@ mod native {
          vectorcraft_programs()
              .into_iter()
              .find(|program| has_adjacent_cli(program))
@@ -84,7 +84,7 @@ index ce41bd022..38440ba99 100644
      }
  
      /// A known VectorCraft location: a bare executable, or a macOS application bundle.
-@@ -233,7 +233,7 @@ mod native {
+@@ -247,7 +247,7 @@ mod native {
                  .into_iter()
                  .next()
                  .map(Resolved::direct)
@@ -93,7 +93,7 @@ index ce41bd022..38440ba99 100644
              ExternalSvgEditor::Illustrator if cfg!(target_os = "macos") => newest_illustrator(Path::new("/Applications")),
              ExternalSvgEditor::Illustrator => Err(format!("Choose a local executable with {OTHER_APPLICATION}")),
          }
-@@ -417,7 +417,11 @@ mod native {
+@@ -431,7 +431,11 @@ mod native {
          match editor {
              ExternalSvgEditor::Program(path) => validate_executable(Path::new(&path)),
              ExternalSvgEditor::VectorCraft => {
@@ -105,7 +105,7 @@ index ce41bd022..38440ba99 100644
                  for variable in ["ProgramFiles", "ProgramFiles(x86)"] {
                      if let Some(root) = std::env::var_os(variable) {
                          candidates.push(PathBuf::from(root).join("VectorCraft/vectorcraft.exe"));
-@@ -429,7 +433,7 @@ mod native {
+@@ -443,7 +447,7 @@ mod native {
                  candidates
                      .into_iter()
                      .find_map(|path| validate_executable(&path).ok())
@@ -115,7 +115,7 @@ index ce41bd022..38440ba99 100644
              ExternalSvgEditor::Illustrator => {
                  let mut candidates = vec![];
 diff --git a/apps/photocraft/src/vector_conversion.rs b/apps/photocraft/src/vector_conversion.rs
-index f2787511a..a888e3224 100644
+index f2787511a1..a888e32242 100644
 --- a/apps/photocraft/src/vector_conversion.rs
 +++ b/apps/photocraft/src/vector_conversion.rs
 @@ -49,15 +49,10 @@ fn run_export(editor: &Path, source: &ExternalVectorSource, stop: &Receiver<()>,
@@ -215,10 +215,10 @@ index f2787511a..a888e3224 100644
  mod tests {
      use super::*;
 diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
-index 4e0f2f5f8..19725d7bf 100644
+index 792a0de93a..fb6ff5c51b 100644
 --- a/crates/engine-core/src/shell_commands.rs
 +++ b/crates/engine-core/src/shell_commands.rs
-@@ -80,11 +80,6 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+@@ -85,11 +85,6 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
      ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
      ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
      ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),
@@ -231,10 +231,10 @@ index 4e0f2f5f8..19725d7bf 100644
      ("help.systemInfo", "System Info…", &["Help"], None),
      ("help.about", "About Loloshop", &["Help"], None),
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index bf0152f52..836c81ba9 100644
+index bd44a5e909..cea54ba7bc 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -67,23 +67,15 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+@@ -79,23 +79,15 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
      let _ = (app, path);
  }
  
@@ -266,7 +266,7 @@ index bf0152f52..836c81ba9 100644
  
  /// Shows Home over the open documents, or leaves it for them: the rule of the options bar's Home button, the Home
 diff --git a/crates/ui-egui/src/canvas/start_screen/tests.rs b/crates/ui-egui/src/canvas/start_screen/tests.rs
-index b7957e663..3640a0e67 100644
+index 77f31897de..d6214bb38b 100644
 --- a/crates/ui-egui/src/canvas/start_screen/tests.rs
 +++ b/crates/ui-egui/src/canvas/start_screen/tests.rs
 @@ -30,15 +30,11 @@ fn home_and_the_links_sit_in_a_rail_left_of_the_content_at_desktop_width() {
@@ -291,7 +291,7 @@ index b7957e663..3640a0e67 100644
      assert!(title.bottom() <= hint.top(), "the title is above the page");
  }
 diff --git a/crates/ui-egui/src/dialogs/credits.rs b/crates/ui-egui/src/dialogs/credits.rs
-index 47c24aecb..3679de966 100644
+index 47c24aecb9..3679de9664 100644
 --- a/crates/ui-egui/src/dialogs/credits.rs
 +++ b/crates/ui-egui/src/dialogs/credits.rs
 @@ -84,18 +84,14 @@ pub fn about_info(_app: &PhotocraftApp) -> AboutInfo {
@@ -341,13 +341,27 @@ index 47c24aecb..3679de966 100644
      }
  
      #[test]
+diff --git a/crates/ui-egui/src/home_screen_escape_tests.rs b/crates/ui-egui/src/home_screen_escape_tests.rs
+index b775baa811..972ba02844 100644
+--- a/crates/ui-egui/src/home_screen_escape_tests.rs
++++ b/crates/ui-egui/src/home_screen_escape_tests.rs
+@@ -40,7 +40,8 @@ fn escape(harness: &mut AppHarness) {
+ fn escape_returns_to_the_active_document_without_deselecting() {
+     let mut harness = home(&["First", "Second"]);
+     harness.state_mut().run("select.all", json!({})).unwrap();
+-    harness.get_by_label("Learn").focus();
++    // Loloshop's rail has no Learn link: Home is the focused link instead.
++    harness.get_by_label("Home").focus();
+     harness.run_steps(2);
+     escape(&mut harness);
+     assert!(!harness.state_mut().home_screen_up(), "Escape should leave Home");
 diff --git a/crates/ui-egui/src/links.rs b/crates/ui-egui/src/links.rs
-index fd16d2d0f..45a915315 100644
+index 35de81075f..b805cd49cc 100644
 --- a/crates/ui-egui/src/links.rs
 +++ b/crates/ui-egui/src/links.rs
-@@ -13,9 +13,9 @@ pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
- pub const GITHUB: &str = "https://github.com/storytold/photocraft";
- pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
+@@ -16,9 +16,9 @@ pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
+ /// Classic gradient's Smart Object alert opens with Learn More (#12584).
+ pub const SMART_OBJECT_HELP: &str = "https://getartcraft.com/docs/photocraft/guides/paint-on-a-smart-object";
  
 -/// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
 -pub const COMMANDS: &[(&str, &str)] =
@@ -358,7 +372,34 @@ index fd16d2d0f..45a915315 100644
  
  pub fn url_for(id: &str) -> Option<&'static str> {
      static URLS: std::sync::OnceLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::OnceLock::new();
-@@ -62,13 +62,17 @@ mod tests {
+@@ -36,6 +36,12 @@ pub fn url_for(id: &str) -> Option<&'static str> {
+ /// Open `url` in the system browser (a new tab on the web) and note it in the status bar. Prefers
+ /// the platform `open_url` service (reliable on Windows/macOS/Linux); falls back to `ctx.open_url`.
+ pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
++    // Loloshop has no website of its own: the Learn More buttons that point at PhotoCraft's site,
++    // repository or community open nothing.
++    if upstream_site(url) {
++        app.ui.status = tl!("Loloshop has no help page for this.").to_string();
++        return json!({"url": null});
++    }
+     let opened = app.services.open_url.as_ref().map(|f| f(url).is_ok()).unwrap_or(false);
+     if !opened {
+         ctx.open_url(egui::OpenUrl::new_tab(url));
+@@ -45,6 +51,13 @@ pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
+     json!({"url": url})
+ }
+ 
++/// PhotoCraft's own pages: its website and docs, its repositories and its Discord.
++fn upstream_site(url: &str) -> bool {
++    let rest = url.split_once("://").map_or(url, |(_, r)| r).to_ascii_lowercase();
++    let rest = rest.strip_prefix("www.").unwrap_or(&rest);
++    ["getartcraft.com", "discord.gg/", "discord.com/", "github.com/storytold/"].iter().any(|site| rest.starts_with(site))
++}
++
+ /// Open a saved local file through the platform `open_url` service (no-op when unset, as on
+ /// the web), reporting a failure in the status bar without failing the save.
+ pub fn open_file(app: &mut PhotocraftApp, path: &str) {
+@@ -74,13 +87,22 @@ mod tests {
          };
          let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
          let ctx = app.ctx().clone();
@@ -369,6 +410,11 @@ index fd16d2d0f..45a915315 100644
 +        let url = "https://example.com/";
 +        open(&mut app, &ctx, url);
 +        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(url));
++        // PhotoCraft's own pages (the Learn More buttons) stay closed.
++        for url in [SMART_OBJECT_HELP, TUTORIALS, DISCORD, ISSUES, "https://www.getartcraft.com/x"] {
++            open(&mut app, &ctx, url);
++        }
++        assert_eq!(opened.lock().unwrap().len(), 1, "{:?}", opened.lock().unwrap());
 +    }
 +
 +    #[test]
@@ -384,7 +430,7 @@ index fd16d2d0f..45a915315 100644
      }
  }
 diff --git a/crates/ui-egui/src/smart_svg_ui.rs b/crates/ui-egui/src/smart_svg_ui.rs
-index 59c81b6c0..6e79b74e0 100644
+index 59c81b6c0b..6e79b74e0b 100644
 --- a/crates/ui-egui/src/smart_svg_ui.rs
 +++ b/crates/ui-egui/src/smart_svg_ui.rs
 @@ -228,7 +228,7 @@ const KEY: &str = "layer.smartObjects.editSvg";
@@ -397,24 +443,24 @@ index 59c81b6c0..6e79b74e0 100644
      (Editor::Program, "program", "Other application"),
      (Editor::Internal, "internal", "Loloshop (internal editor)"),
 diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
-index bbb93f99e..d4ef5b98c 100644
+index 2516994faf..42b0314032 100644
 --- a/crates/ui-egui/src/updates_ui.rs
 +++ b/crates/ui-egui/src/updates_ui.rs
-@@ -17,7 +17,9 @@ pub(crate) struct Runtime {
-     outcome_announced: bool,
+@@ -31,7 +31,9 @@ impl Runtime {
+     }
  }
  
 +// Loloshop never builds the updater (below); kept for upstream's test of it.
  #[cfg(not(target_arch = "wasm32"))]
 +#[allow(dead_code)]
- fn stable_updater<T>(identity: crate::os_window::LaunchIdentity, make: impl FnOnce() -> T) -> Option<T> {
-     crate::os_window::stable_services_for(identity).then(make)
+ fn stable_updater<T>(identity: Option<crate::os_window::LaunchIdentity>, make: impl FnOnce() -> T) -> Option<T> {
+     identity.is_some_and(crate::os_window::stable_services_for).then(make)
  }
-@@ -26,9 +28,9 @@ impl Default for Runtime {
+@@ -40,9 +42,9 @@ impl Default for Runtime {
      fn default() -> Self {
          Self {
              #[cfg(not(target_arch = "wasm32"))]
--            updater: stable_updater(crate::os_window::identity(), || {
+-            updater: stable_updater(crate::os_window::selected_identity(), || {
 -                craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION)
 -            }),
 +            // Loloshop has no releases in PhotoCraft's update feed: the updater would offer PhotoCraft's and
@@ -423,11 +469,13 @@ index bbb93f99e..d4ef5b98c 100644
              #[cfg(not(target_arch = "wasm32"))]
              result_dialog: None,
              #[cfg(not(target_arch = "wasm32"))]
-@@ -40,7 +42,7 @@ impl Default for Runtime {
+@@ -54,9 +56,7 @@ impl Default for Runtime {
  /// Help ▸ Check for Updates: starts a check whose outcome the result window shows.
  #[cfg(not(target_arch = "wasm32"))]
  pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Value) -> Result<Value, String> {
--    let updater = app.updates_rt.updater.as_mut().ok_or("Nightly updates are managed by ArtCraft Launcher")?;
+-    let updater = app.updates_rt.updater.as_mut().ok_or_else(|| {
+-        if crate::os_window::stable_services_allowed() { "Update checks are not available here" } else { "Nightly updates are managed by ArtCraft Launcher" }
+-    })?;
 +    let updater = app.updates_rt.updater.as_mut().ok_or_else(|| tl!("Loloshop updates itself: every day it looks for a new version and installs it.").to_string())?;
      updater.check_now();
      app.ui.updates_open = true;

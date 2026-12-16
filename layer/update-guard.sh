@@ -27,7 +27,15 @@ if ! grep -qE '^ *updater: None,$' crates/ui-egui/src/updates_ui.rs; then
   echo "::error::updates_ui.rs no longer leaves the updater out (updater: None in Runtime::default)"
   exit 1
 fi
-built=$(grep -rnE 'Updater::new\(' apps crates --include='*.rs' | grep -vE '(^|/)tests(/|\.rs:)|_tests\.rs:'   | grep -vE '^crates/ui-egui/src/updates_ui.rs:[0-9]+: *app\.updates_rt\.updater = Some\(craft::update::updater::Updater::new\(' || true)
+# preview_release (updates_ui.rs) builds one with its checks off for the snapshot example
+# (crates/ui-egui/examples), which isn't part of the app.
+built=$(for f in $(grep -rlE 'Updater::new\(' apps crates --include='*.rs' | grep -vE '(^|/)tests(/|\.rs$)|_tests\.rs$'); do
+  awk -v file="$f" '
+    /^(pub(\([a-z]+\))? )?mod tests/ { exit }
+    /^pub fn preview_release\(/ { skip = 1 }
+    skip && /^}/ { skip = 0; next }
+    /Updater::new\(/ && !skip { print file ":" FNR ": " $0 }' "$f"
+done)
 if [ -n "$built" ]; then
   echo "$built"
   echo "::error::PhotoCraft builds an updater outside its tests; see above"
