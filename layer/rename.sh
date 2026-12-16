@@ -19,11 +19,10 @@ grep -rlI "PhotoCraft" crates apps --include='*.rs' --include='*.tsv' \
   | while read -r f; do grep -q 'xmptk' "$f" || echo "$f"; done \
   | xargs -r sed -i 's/PhotoCraft/Loloshop/g'
 
-# A UI test compares against a crates/cms profile name, which keeps "PhotoCraft".
-CHROME=crates/ui-egui/src/panels/chrome_ui.rs
-if [ -f "$CHROME" ]; then
-  sed -i 's/"Dot Gain 20%-compatible (gamma 1.732, Loloshop)"/"Dot Gain 20%-compatible (gamma 1.732, PhotoCraft)"/' "$CHROME"
-fi
+# UI tests compare against an ICC profile's description from craft-libs (crates/cms before), which
+# keeps "PhotoCraft".
+grep -rlF 'Dot Gain 20%-compatible (gamma 1.732, Loloshop)' crates apps --include='*.rs' \
+  | xargs -r sed -i 's/"Dot Gain 20%-compatible (gamma 1.732, Loloshop)"/"Dot Gain 20%-compatible (gamma 1.732, PhotoCraft)"/'
 
 # A UI test finds the app name in a window title by its first letter: Loloshop's is "L".
 LIVE=crates/ui-egui/src/i18n/live_tests.rs

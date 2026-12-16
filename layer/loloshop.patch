@@ -290,6 +290,18 @@ index 77f31897de..d6214bb38b 100644
      }
      assert!(title.bottom() <= hint.top(), "the title is above the page");
  }
+diff --git a/crates/ui-egui/src/dialogs/convert_tool_presets_dialog_tests.rs b/crates/ui-egui/src/dialogs/convert_tool_presets_dialog_tests.rs
+index b2f27fb9bc..11fc5d0208 100644
+--- a/crates/ui-egui/src/dialogs/convert_tool_presets_dialog_tests.rs
++++ b/crates/ui-egui/src/dialogs/convert_tool_presets_dialog_tests.rs
+@@ -131,5 +131,6 @@ fn the_link_opens_the_tutorials() {
+     h.run_steps(3);
+     h.get_by_role_and_label(Role::Link, "Loloshop tutorials").click();
+     h.run_steps(3);
+-    assert_eq!(opened.lock().unwrap().as_slice(), [crate::links::TUTORIALS.to_owned()], "one click, one page");
++    // Loloshop has no tutorials of its own: PhotoCraft's page stays closed (links::open).
++    assert!(opened.lock().unwrap().is_empty(), "{:?}", opened.lock().unwrap());
+ }
 diff --git a/crates/ui-egui/src/dialogs/credits.rs b/crates/ui-egui/src/dialogs/credits.rs
 index 47c24aecb9..3679de9664 100644
 --- a/crates/ui-egui/src/dialogs/credits.rs
@@ -341,6 +353,23 @@ index 47c24aecb9..3679de9664 100644
      }
  
      #[test]
+diff --git a/crates/ui-egui/src/dialogs/gradient_smart_object_learn_more_tests.rs b/crates/ui-egui/src/dialogs/gradient_smart_object_learn_more_tests.rs
+index a751507fcd..41fdb3204d 100644
+--- a/crates/ui-egui/src/dialogs/gradient_smart_object_learn_more_tests.rs
++++ b/crates/ui-egui/src/dialogs/gradient_smart_object_learn_more_tests.rs
+@@ -96,10 +96,8 @@ fn learn_more_opens_the_smart_object_help_page_and_closes_the_alert() {
+     crate::dialogs::confirm(&mut app, &ctx, id).unwrap();
+ 
+     let opened = opened.lock().unwrap().clone();
+-    assert_eq!(opened.len(), 1, "one page opens: {opened:?}");
+-    // Loloshop's own user guide (docs/user, published under /docs/photocraft), its Smart Object page.
+-    assert!(opened[0].starts_with("https://getartcraft.com/docs/photocraft/"), "{opened:?}");
+-    assert!(opened[0].contains("smart-object"), "{opened:?}");
++    // Loloshop has no user guide of its own: PhotoCraft's page stays closed (links::open).
++    assert!(opened.is_empty(), "{opened:?}");
+     assert!(app.framework.dialogs.is_empty(), "Learn More closes the alert: {:?}", app.framework.dialogs.open_dialogs());
+     assert_eq!(active_content(&app), "Smart Object");
+     assert_eq!((past(&app), revision(&app)), (steps, rev), "the document is unchanged");
 diff --git a/crates/ui-egui/src/home_screen_escape_tests.rs b/crates/ui-egui/src/home_screen_escape_tests.rs
 index b775baa811..972ba02844 100644
 --- a/crates/ui-egui/src/home_screen_escape_tests.rs
