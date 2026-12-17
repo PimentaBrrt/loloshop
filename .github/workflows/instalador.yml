@@ -1,19 +1,20 @@
 name: Instalador
 
 # Compiles instalador/instalador.iss (Inno Setup, preinstalled on the Windows runner) into
-# Lolo-Installer.exe and puts it on the "instalador" release, also as Instalar-Loloshop-e-Illostrator.exe
-# (its name until December 2026, for the links already handed out). The setup downloads
+# Lolobe-Installer.exe (the Lolobe Installer, for the Pacote Lolobe) and puts it on the "instalador"
+# release, also as Instalar-Loloshop-e-Illostrator.exe and Lolo-Installer.exe (its earlier names, for
+# the links already handed out). The setup downloads
 # the newest apps when it runs, so it is rebuilt only when the installer itself changes, not on
 # every app release.
 #
 # The release is a prerelease: GitHub never picks a prerelease as the latest release, which is what
 # install/atualizar.ps1 and release.yml read. Download link:
-#   https://github.com/PimentaBrrt/loloshop/releases/download/instalador/Lolo-Installer.exe
+#   https://github.com/PimentaBrrt/loloshop/releases/download/instalador/Lolobe-Installer.exe
 
 on:
   push:
     branches: [main]
-    paths: ["instalador/**", ".github/workflows/instalador.yml", "layer/overlay/assets/app-icon/photocraft.ico"]
+    paths: ["instalador/**", ".github/workflows/instalador.yml"]
   workflow_dispatch:
 
 permissions:
@@ -41,12 +42,14 @@ jobs:
       - name: Publish
         shell: bash
         run: |
-          title="Lolo Installer"
-          notes="Baixe **Lolo-Installer.exe** e abra. Ele instala o Loloshop, o Illostrator e o LoDesign (você escolhe quais): baixa a versão mais nova de cada app, e depois eles se atualizam sozinhos."
+          title="Pacote Lolobe"
+          notes="Baixe **Lolobe-Installer.exe** e abra. Ele instala o Pacote Lolobe: o Loloshop, o Illostrator e o LoDesign (você escolhe quais): baixa a versão mais nova de cada app, e depois eles se atualizam sozinhos."
           if gh release view instalador >/dev/null 2>&1; then
             gh release edit instalador --title "$title" --notes "$notes"
           else
             gh release create instalador --prerelease --latest=false --title "$title" --notes "$notes"
           fi
-          cp instalador/Output/Lolo-Installer.exe instalador/Output/Instalar-Loloshop-e-Illostrator.exe
-          gh release upload instalador instalador/Output/Lolo-Installer.exe instalador/Output/Instalar-Loloshop-e-Illostrator.exe --clobber
+          cd instalador/Output
+          cp Lolobe-Installer.exe Instalar-Loloshop-e-Illostrator.exe
+          cp Lolobe-Installer.exe Lolo-Installer.exe
+          gh release upload instalador Lolobe-Installer.exe Instalar-Loloshop-e-Illostrator.exe Lolo-Installer.exe --clobber

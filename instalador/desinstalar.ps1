@@ -1,19 +1,20 @@
-﻿# Remove o Loloshop, o Illostrator e o LoDesign instalados pelo Lolo Installer (instalador.iss): os
+﻿# Remove o Pacote Lolobe (o Loloshop, o Illostrator e o LoDesign) instalado pelo Lolobe Installer (instalador.iss): os
 # apps, os atalhos, a atualização automática e os servidores MCP do Claude Desktop. As preferências
 # dos apps e as pastas Imagens\<App> Claude ficam.
 #
-# É o que Configurações › Apps › Apps instalados › "Lolo Installer" roda (a chave que o instalador
+# É o que Configurações › Apps › Apps instalados › "Pacote Lolobe" roda (a chave que o instalador
 # grava). Um script, não um .exe: o Controle Inteligente de Aplicativos do Windows
 # bloqueia o desinstalador sem assinatura que o Inno Setup faria.
 # Com -Silencioso, não pergunta nem avisa (para testar).
 param([switch] $Silencioso)
 $ErrorActionPreference = 'Continue'
 $Here = $PSScriptRoot
-$Title = 'Lolo Installer'
+$Title = 'Pacote Lolobe'
 $Apps = @('Loloshop', 'Illostrator', 'LoDesign')
 $Keys = @(
+  'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe',
+  # As de quando o instalador se chamava "Lolo Installer" e "Loloshop e Illostrator".
   'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer',
-  # A de quando o instalador se chamava "Loloshop e Illostrator".
   'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Loloshop e Illostrator',
   # A do desinstalador do Inno de uma versão anterior do instalador.
   'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{3024DDF6-8928-489F-944D-CE0CE1AF82E4}_is1'

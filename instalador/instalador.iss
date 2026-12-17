@@ -1,4 +1,5 @@
-﻿; O Lolo Installer, que instala o Loloshop, o Illostrator e o LoDesign: um setup pequeno que baixa a versão mais nova de cada
+﻿; O Lolobe Installer, que instala o Pacote Lolobe (o Loloshop, o Illostrator e o LoDesign): um setup
+; pequeno que baixa a versão mais nova de cada
 ; app escolhido dos Releases do GitHub e instala do mesmo jeito que install/instalar.ps1 de cada
 ; repositório (mesmas pastas, nomes, tarefas e servidores MCP), então vai por cima de uma
 ; instalação feita por eles. Os apps continuam se atualizando com o atualizar.ps1 de cada um.
@@ -11,14 +12,14 @@
 [Setup]
 ; Nunca mude o AppId: é por ele que o Windows reconhece uma instalação anterior.
 AppId={{3024DDF6-8928-489F-944D-CE0CE1AF82E4}
-AppName=Lolo Installer
+AppName=Lolobe Installer
 AppVersion={#Versao}
-AppVerName=Lolo Installer
+AppVerName=Lolobe Installer
 AppPublisher=PimentaBrrt
 AppPublisherURL=https://github.com/PimentaBrrt/loloshop
 ; Os apps ficam em %LOCALAPPDATA%\Programs\Loloshop, ...\Illostrator e ...\LoDesign; aqui, só o
-; desinstalador. (Até dezembro de 2026 era ...\Programs\Loloshop e Illostrator: [InstallDelete].)
-DefaultDirName={localappdata}\Programs\Lolo Installer
+; desinstalador. (Antes era ...\Programs\Loloshop e Illostrator, depois ...\Lolo Installer: [InstallDelete].)
+DefaultDirName={localappdata}\Programs\Pacote Lolobe
 ; O desinstalador do Inno seria um .exe sem assinatura, diferente em cada instalação: o Controle
 ; Inteligente de Aplicativos do Windows o bloqueia. O de "Apps instalados" é o desinstalar.ps1
 ; ([Registry], abaixo), que roda pelo PowerShell do Windows.
@@ -32,15 +33,16 @@ ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
 WizardStyle=modern
-; A girafa do Loloshop, o gatinho do Illostrator e o cachorro do LoDesign (os ícones dos apps), em
+; As imagens do assistente: a girafa do Loloshop, o gatinho do Illostrator e o cachorro do LoDesign (os ícones dos apps), em
 ; 100%, 150% e 200% de zoom.
 WizardImageFile=lateral-100.bmp,lateral-150.bmp,lateral-200.bmp
 WizardSmallImageFile=canto-100.bmp,canto-150.bmp,canto-200.bmp
-SetupIconFile=..\layer\overlay\assets\app-icon\photocraft.ico
+; O logo do Pacote Lolobe: o L e o H cursivos da marca da Lorena, em preto num fundo roxo (lolobe.svg).
+SetupIconFile=lolobe.ico
 OutputDir=Output
-; O workflow publica também uma cópia com o nome antigo, Instalar-Loloshop-e-Illostrator.exe, para
-; os links que já foram passados adiante.
-OutputBaseFilename=Lolo-Installer
+; O workflow publica também cópias com os nomes antigos, Instalar-Loloshop-e-Illostrator.exe e
+; Lolo-Installer.exe, para os links que já foram passados adiante.
+OutputBaseFilename=Lolobe-Installer
 Compression=lzma2
 SolidCompression=yes
 
@@ -48,8 +50,8 @@ SolidCompression=yes
 Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Messages]
-WelcomeLabel1=Lolo Installer
-WelcomeLabel2=Este assistente instala o Loloshop, para editar fotos, o Illostrator, para desenhar ilustrações vetoriais, e o LoDesign, para diagramar revistas, livros e folhetos.%n%nEle baixa a versão mais nova de cada um (uns 300 MB por app). Depois disso eles se atualizam sozinhos.
+WelcomeLabel1=Pacote Lolobe
+WelcomeLabel2=Este assistente instala o Loloshop, para editar fotos, o Illostrator, para desenhar ilustrações vetoriais, e o LoDesign, para diagramar revistas, livros e folhetos.%n%nEle baixa a versão mais nova de cada um (uns 500 MB por app). Depois disso eles se atualizam sozinhos.
 FinishedHeadingLabel=Tudo pronto!
 FinishedLabelNoIcons=Os apps estão no Menu Iniciar e se atualizam sozinhos.%n%nSe você conectou ao Claude Desktop: feche o Claude pelo ícone perto do relógio (Sair) e abra de novo.
 FinishedLabel=Os apps estão no Menu Iniciar e se atualizam sozinhos.%n%nSe você conectou ao Claude Desktop: feche o Claude pelo ícone perto do relógio (Sair) e abra de novo.
@@ -84,22 +86,24 @@ Type: files; Name: "{localappdata}\Programs\Illostrator\desinstalar.ps1"; Compon
 Type: files; Name: "{localappdata}\Programs\LoDesign\desinstalar.ps1"; Components: lodesign
 ; O desinstalador do Inno de uma versão anterior deste instalador (a chave dele sai em [Code]).
 Type: files; Name: "{app}\unins000.*"
-; A pasta deste instalador quando ele se chamava "Loloshop e Illostrator" (a chave dela sai em [Code]).
+; As pastas deste instalador quando ele se chamava "Loloshop e Illostrator" e "Lolo Installer" (as
+; chaves delas saem em [Code]).
 Type: filesandordirs; Name: "{localappdata}\Programs\Loloshop e Illostrator"
+Type: filesandordirs; Name: "{localappdata}\Programs\Lolo Installer"
 
 [Files]
 Source: "configurar.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "desinstalar.ps1"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\layer\overlay\assets\app-icon\photocraft.ico"; DestDir: "{app}"; DestName: "Lolo Installer.ico"; Flags: ignoreversion
+Source: "lolobe.ico"; DestDir: "{app}"; DestName: "Pacote Lolobe.ico"; Flags: ignoreversion
 ; Baixados para {tmp} na página "Pronto para instalar" (NextButtonClick, abaixo). ExternalSize é o
 ; tamanho aproximado de cada um, para a conta de espaço em disco do assistente.
-Source: "{tmp}\Loloshop.exe"; DestDir: "{localappdata}\Programs\Loloshop"; Flags: external ignoreversion; ExternalSize: 160000000; Components: loloshop
-Source: "{tmp}\loloshop-cli.exe"; DestDir: "{localappdata}\Programs\Loloshop"; Flags: external ignoreversion; ExternalSize: 115000000; Components: loloshop
+Source: "{tmp}\Loloshop.exe"; DestDir: "{localappdata}\Programs\Loloshop"; Flags: external ignoreversion; ExternalSize: 385000000; Components: loloshop
+Source: "{tmp}\loloshop-cli.exe"; DestDir: "{localappdata}\Programs\Loloshop"; Flags: external ignoreversion; ExternalSize: 165000000; Components: loloshop
 Source: "{tmp}\loloshop-atualizar.ps1"; DestDir: "{localappdata}\Programs\Loloshop"; DestName: "atualizar.ps1"; Flags: external ignoreversion; Components: loloshop
 Source: "{tmp}\loloshop-versao.txt"; DestDir: "{localappdata}\Programs\Loloshop"; DestName: "versao.txt"; Flags: external ignoreversion; Components: loloshop
 Source: "{tmp}\loloshop-versao.txt"; DestDir: "{localappdata}\Programs\Loloshop"; DestName: "versao-cli.txt"; Flags: external ignoreversion; Components: loloshop
-Source: "{tmp}\Illostrator.exe"; DestDir: "{localappdata}\Programs\Illostrator"; Flags: external ignoreversion; ExternalSize: 195000000; Components: illostrator
-Source: "{tmp}\illostrator-cli.exe"; DestDir: "{localappdata}\Programs\Illostrator"; Flags: external ignoreversion; ExternalSize: 135000000; Components: illostrator
+Source: "{tmp}\Illostrator.exe"; DestDir: "{localappdata}\Programs\Illostrator"; Flags: external ignoreversion; ExternalSize: 405000000; Components: illostrator
+Source: "{tmp}\illostrator-cli.exe"; DestDir: "{localappdata}\Programs\Illostrator"; Flags: external ignoreversion; ExternalSize: 186000000; Components: illostrator
 Source: "{tmp}\illostrator-atualizar.ps1"; DestDir: "{localappdata}\Programs\Illostrator"; DestName: "atualizar.ps1"; Flags: external ignoreversion; Components: illostrator
 Source: "{tmp}\illostrator-versao.txt"; DestDir: "{localappdata}\Programs\Illostrator"; DestName: "versao.txt"; Flags: external ignoreversion; Components: illostrator
 Source: "{tmp}\illostrator-versao.txt"; DestDir: "{localappdata}\Programs\Illostrator"; DestName: "versao-cli.txt"; Flags: external ignoreversion; Components: illostrator
@@ -127,15 +131,15 @@ Filename: "{localappdata}\Programs\LoDesign\LoDesign.exe"; Description: "Abrir o
 
 [Registry]
 ; A entrada em Configurações › Apps › Apps instalados; desinstalar.ps1 a apaga.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: string; ValueName: "DisplayName"; ValueData: "Lolo Installer (Loloshop, Illostrator e LoDesign)"; Flags: deletekey
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: string; ValueName: "DisplayVersion"; ValueData: "{#Versao}"
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: string; ValueName: "Publisher"; ValueData: "PimentaBrrt"
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: string; ValueName: "DisplayIcon"; ValueData: "{app}\Lolo Installer.ico"
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: string; ValueName: "UninstallString"; ValueData: "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""{app}\desinstalar.ps1"""
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: dword; ValueName: "NoModify"; ValueData: 1
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: dword; ValueName: "NoRepair"; ValueData: 1
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer"; ValueType: dword; ValueName: "EstimatedSize"; ValueData: 990000
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: string; ValueName: "DisplayName"; ValueData: "Pacote Lolobe (Loloshop, Illostrator e LoDesign)"; Flags: deletekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: string; ValueName: "DisplayVersion"; ValueData: "{#Versao}"
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: string; ValueName: "Publisher"; ValueData: "PimentaBrrt"
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: string; ValueName: "DisplayIcon"; ValueData: "{app}\Pacote Lolobe.ico"
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: string; ValueName: "UninstallString"; ValueData: "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""{app}\desinstalar.ps1"""
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: dword; ValueName: "NoModify"; ValueData: 1
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: dword; ValueName: "NoRepair"; ValueData: 1
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Pacote Lolobe"; ValueType: dword; ValueName: "EstimatedSize"; ValueData: 1520000
 
 [Code]
 var
@@ -254,12 +258,13 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  { A chave do desinstalador do Inno de uma versão anterior deste instalador, e a de quando ele se
-    chamava "Loloshop e Illostrator". }
+  { A chave do desinstalador do Inno de uma versão anterior deste instalador, e as de quando ele se
+    chamava "Loloshop e Illostrator" e "Lolo Installer". }
   if CurStep = ssInstall then
   begin
     RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{3024DDF6-8928-489F-944D-CE0CE1AF82E4}_is1');
     RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Loloshop e Illostrator');
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer');
   end;
   if CurStep <> ssPostInstall then
     Exit;
