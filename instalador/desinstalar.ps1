@@ -1,17 +1,19 @@
-﻿# Remove o Loloshop e o Illostrator instalados pelo instalador (instalador.iss): os apps, os
-# atalhos, a atualização automática e os servidores MCP do Claude Desktop. As preferências dos apps
-# e as pastas Imagens\Loloshop Claude e Imagens\Illostrator Claude ficam.
+﻿# Remove o Loloshop, o Illostrator e o LoDesign instalados pelo Lolo Installer (instalador.iss): os
+# apps, os atalhos, a atualização automática e os servidores MCP do Claude Desktop. As preferências
+# dos apps e as pastas Imagens\<App> Claude ficam.
 #
-# É o que Configurações › Apps › Apps instalados › "Loloshop e Illostrator" roda (a chave que o
-# instalador grava). Um script, não um .exe: o Controle Inteligente de Aplicativos do Windows
+# É o que Configurações › Apps › Apps instalados › "Lolo Installer" roda (a chave que o instalador
+# grava). Um script, não um .exe: o Controle Inteligente de Aplicativos do Windows
 # bloqueia o desinstalador sem assinatura que o Inno Setup faria.
 # Com -Silencioso, não pergunta nem avisa (para testar).
 param([switch] $Silencioso)
 $ErrorActionPreference = 'Continue'
 $Here = $PSScriptRoot
-$Title = 'Loloshop e Illostrator'
-$Apps = @('Loloshop', 'Illostrator')
+$Title = 'Lolo Installer'
+$Apps = @('Loloshop', 'Illostrator', 'LoDesign')
 $Keys = @(
+  'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Lolo Installer',
+  # A de quando o instalador se chamava "Loloshop e Illostrator".
   'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Loloshop e Illostrator',
   # A do desinstalador do Inno de uma versão anterior do instalador.
   'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{3024DDF6-8928-489F-944D-CE0CE1AF82E4}_is1'
@@ -23,11 +25,11 @@ function Show([string] $Text, [int] $Kind) {
 }
 
 if (Get-Process -Name $Apps -ErrorAction SilentlyContinue) {
-  Show 'Feche o Loloshop e o Illostrator (salve o que estiver aberto) e tente de novo.' 0x30 | Out-Null
+  Show 'Feche o Loloshop, o Illostrator e o LoDesign (salve o que estiver aberto) e tente de novo.' 0x30 | Out-Null
   exit 1
 }
 # 0x24: Sim/Não com interrogação; 6 é Sim.
-if ((Show 'Remover o Loloshop e o Illostrator deste computador?' 0x24) -ne 6) { exit 1 }
+if ((Show 'Remover o Loloshop, o Illostrator e o LoDesign deste computador?' 0x24) -ne 6) { exit 1 }
 
 # A tarefa diária, os servidores MCP e os atalhos (configurar.ps1, em outro processo: ele termina
 # com exit quando algo falha).
@@ -47,7 +49,7 @@ foreach ($key in $Keys) { Remove-Item $key -Recurse -Force -ErrorAction Silently
 Remove-Item $Here -Recurse -Force -ErrorAction SilentlyContinue
 
 if ($left) {
-  Show "O Loloshop e o Illostrator foram removidos, mas não deu para apagar:`n$($left -join "`n")`n`nApague essas pastas depois de reiniciar o computador." 0x30 | Out-Null
+  Show "O Loloshop, o Illostrator e o LoDesign foram removidos, mas não deu para apagar:`n$($left -join "`n")`n`nApague essas pastas depois de reiniciar o computador." 0x30 | Out-Null
 } else {
-  Show 'O Loloshop e o Illostrator foram removidos.' 0x40 | Out-Null
+  Show 'O Loloshop, o Illostrator e o LoDesign foram removidos.' 0x40 | Out-Null
 }

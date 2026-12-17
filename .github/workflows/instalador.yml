@@ -1,13 +1,14 @@
 name: Instalador
 
 # Compiles instalador/instalador.iss (Inno Setup, preinstalled on the Windows runner) into
-# Instalar-Loloshop-e-Illostrator.exe and puts it on the "instalador" release. The setup downloads
+# Lolo-Installer.exe and puts it on the "instalador" release, also as Instalar-Loloshop-e-Illostrator.exe
+# (its name until December 2026, for the links already handed out). The setup downloads
 # the newest apps when it runs, so it is rebuilt only when the installer itself changes, not on
 # every app release.
 #
 # The release is a prerelease: GitHub never picks a prerelease as the latest release, which is what
 # install/atualizar.ps1 and release.yml read. Download link:
-#   https://github.com/PimentaBrrt/loloshop/releases/download/instalador/Instalar-Loloshop-e-Illostrator.exe
+#   https://github.com/PimentaBrrt/loloshop/releases/download/instalador/Lolo-Installer.exe
 
 on:
   push:
@@ -40,9 +41,12 @@ jobs:
       - name: Publish
         shell: bash
         run: |
-          if ! gh release view instalador >/dev/null 2>&1; then
-            gh release create instalador --prerelease --latest=false \
-              --title "Instalador do Loloshop e do Illostrator" \
-              --notes "Baixe **Instalar-Loloshop-e-Illostrator.exe** e abra. Ele baixa a versão mais nova de cada app; depois eles se atualizam sozinhos."
+          title="Lolo Installer"
+          notes="Baixe **Lolo-Installer.exe** e abra. Ele instala o Loloshop, o Illostrator e o LoDesign (você escolhe quais): baixa a versão mais nova de cada app, e depois eles se atualizam sozinhos."
+          if gh release view instalador >/dev/null 2>&1; then
+            gh release edit instalador --title "$title" --notes "$notes"
+          else
+            gh release create instalador --prerelease --latest=false --title "$title" --notes "$notes"
           fi
-          gh release upload instalador instalador/Output/Instalar-Loloshop-e-Illostrator.exe --clobber
+          cp instalador/Output/Lolo-Installer.exe instalador/Output/Instalar-Loloshop-e-Illostrator.exe
+          gh release upload instalador instalador/Output/Lolo-Installer.exe instalador/Output/Instalar-Loloshop-e-Illostrator.exe --clobber

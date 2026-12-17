@@ -8,7 +8,7 @@
 # O mesmo que install/instalar.ps1 e install/desinstalar.ps1 de cada repositorio fazem, com os
 # mesmos nomes: o instalador pode ir por cima de uma instalacao feita por eles, e vice-versa.
 param(
-  [Parameter(Mandatory = $true)][ValidateSet('Loloshop', 'Illostrator')][string] $App,
+  [Parameter(Mandatory = $true)][ValidateSet('Loloshop', 'Illostrator', 'LoDesign')][string] $App,
   [switch] $Claude,
   [switch] $Remove
 )
